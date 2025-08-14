@@ -67,7 +67,7 @@ dependencies = [
     { name = "asgi-correlation-id" },
     { name = "asyncio" },
     { name = "boto3" },
-    { name = "boto3-stubs", extra = ["ec2"] },
+    { name = "boto3-stubs", extra = ["ec2", "sts"] },
     { name = "dynaconf" },
     { name = "fastapi", extra = ["standard"] },
     { name = "pydantic" },
@@ -89,7 +89,7 @@ requires-dist = [
     { name = "asgi-correlation-id", specifier = ">=4.3.4" },
     { name = "asyncio", specifier = ">=4.0.0" },
     { name = "boto3", specifier = ">=1.40.8" },
-    { name = "boto3-stubs", extras = ["ec2"], specifier = ">=1.40.8" },
+    { name = "boto3-stubs", extras = ["ec2", "sts"], specifier = ">=1.40.8" },
     { name = "dynaconf", specifier = ">=3.2.11" },
     { name = "fastapi", extras = ["standard"], specifier = ">=0.116.1" },
     { name = "pydantic", specifier = ">=2.11.7" },
@@ -135,6 +135,9 @@ wheels = [
 [package.optional-dependencies]
 ec2 = [
     { name = "mypy-boto3-ec2" },
+]
+sts = [
+    { name = "mypy-boto3-sts" },
 ]
 
 [[package]]
@@ -483,6 +486,15 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/a6/2d/d33b50bf294acb45a55cc30283a1b0c60a2f409c5712005866e90b2953a5/mypy_boto3_ec2-1.40.8.tar.gz", hash = "sha256:e2aa0103589a8c4841d28bdee3989450476595c19db3a634f0d8603d44bd4e64", size = 404125 }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/d1/3f/172f4efa54aa7674e4799f229c2550cd1c7e05854cf5c735117e0d5fe14f/mypy_boto3_ec2-1.40.8-py3-none-any.whl", hash = "sha256:d440ace579ef2f7d43e8255cccbc2936b210d24de1c77525d491c9043c47d609", size = 393313 },
+]
+
+[[package]]
+name = "mypy-boto3-sts"
+version = "1.40.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/39/32/8dce999ed05c797000ce70287f3e82025a98514781c303c7f8fe42f7b327/mypy_boto3_sts-1.40.0.tar.gz", hash = "sha256:eb55e50960ae6194d09488464c302196392df712a6a5f4308b6a0e24244cfd5c", size = 16577 }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/78/f8/38dae2983d72ea4fff75b235d42d3b1ecad407e0136f4951bfd9016ecaea/mypy_boto3_sts-1.40.0-py3-none-any.whl", hash = "sha256:fff731694cab2474bf7e7d3344b049b4ac0272d76b72fc4f7e4ae543ead8a5e6", size = 20192 },
 ]
 
 [[package]]
