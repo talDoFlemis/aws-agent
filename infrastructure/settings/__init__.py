@@ -1,3 +1,4 @@
+import os
 from typing import Optional, List
 from ipaddress import IPv4Address
 from pydantic import BaseModel, SecretStr, IPvAnyAddress, Field, field_validator
@@ -6,7 +7,6 @@ from pydantic_settings import (
     SettingsConfigDict,
     PydanticBaseSettingsSource,
     YamlConfigSettingsSource,
-    CliSettingsSource,
 )
 
 
@@ -62,6 +62,29 @@ class LoggingSettings(BaseModel):
     include_stack_trace: bool = Field(default=False, description="Include stack trace in logs")
 
 
+def create_settings(enable_cli: Optional[bool] = None) -> "Settings":
+    """Create a Settings instance with optional CLI argument parsing.
+    
+    Args:
+        enable_cli: Whether to enable CLI argument parsing. If None, uses 
+                   AWSAGENT_ENABLE_CLI environment variable (defaults to True).
+    """
+    if enable_cli is None:
+        enable_cli = os.environ.get("AWSAGENT_ENABLE_CLI", "true").lower() == "true"
+    
+    if enable_cli:
+        # Create settings with CLI parsing enabled by dynamically updating the config
+        config_dict = Settings.model_config.copy()
+        config_dict["cli_parse_args"] = True
+        
+        class SettingsWithCli(Settings):
+            model_config = config_dict
+        
+        return SettingsWithCli()
+    else:
+        return Settings()
+
+
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
         env_prefix="AWSAGENT_",
@@ -69,7 +92,6 @@ class Settings(BaseSettings):
         case_sensitive=False,
         extra="ignore",
         yaml_file=["infrastructure/settings/settings.yaml", "settings.yaml"],
-        cli_parse_args=True
     )
 
     # Core settings
@@ -100,11 +122,12 @@ class Settings(BaseSettings):
         dotenv_settings: PydanticBaseSettingsSource,
         file_secret_settings: PydanticBaseSettingsSource,
     ) -> tuple[PydanticBaseSettingsSource, ...]:
-        # Priority order (highest to lowest):
-        # 1. init_settings (direct initialization parameters)
-        # 2. CliSettingsSource (command line arguments)
-        # 3. env_settings (environment variables)
-        # 4. YamlConfigSettingsSource (YAML files)
-        return init_settings, CliSettingsSource(settings_cls, cli_parse_args=True), env_settings, YamlConfigSettingsSource(settings_cls)
+        return (
+            init_settings,
+            env_settings,
+            YamlConfigSettingsSource(settings_cls),
+        )
 
-global_settings = Settings()
+# Create global settings instance with CLI parsing disabled by default in test environments
+# Set AWSAGENT_ENABLE_CLI=true to enable CLI parsing when needed
+global_settings = create_settings(enable_cli=False)

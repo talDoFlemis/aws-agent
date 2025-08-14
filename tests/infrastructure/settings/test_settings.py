@@ -20,6 +20,7 @@ from infrastructure.settings import (
     AWSSettings,
     TargetRoleSettings,
     LoggingSettings,
+    create_settings,
 )
 
 
@@ -49,6 +50,13 @@ def clean_environment():
     
     for key, value in env_backup.items():
         os.environ[key] = value
+
+
+@pytest.fixture
+def enable_cli():
+    """Fixture that enables CLI argument parsing for tests that need it."""
+    with patch.dict(os.environ, {"AWSAGENT_ENABLE_CLI": "true"}, clear=False):
+        yield
 
 
 @pytest.fixture
@@ -853,7 +861,7 @@ class TestSettingsFromYamlFile:
 class TestSettingsFromCliArguments:
     """Test loading settings from CLI arguments."""
 
-    def test_cli_argument_parsing(self, clean_environment):
+    def test_cli_argument_parsing(self, clean_environment, enable_cli):
         """Test that CLI arguments are parsed correctly."""
         cli_args = [
             "test",  # program name
@@ -871,7 +879,7 @@ class TestSettingsFromCliArguments:
             with patch.dict(os.environ, {
                 "AWSAGENT_AWS__TARGET_ROLES": '[{"role_arn": "arn:aws:iam::123456789012:role/cli-role", "region": "ap-southeast-1", "refresh_time": 10}]'
             }, clear=False):
-                settings = Settings()
+                settings = create_settings(enable_cli=True)
                 
                 assert settings.environment == "production"
                 assert settings.database.host == "cli-host"
@@ -882,7 +890,7 @@ class TestSettingsFromCliArguments:
                 assert settings.aws.target_roles[0].region == "ap-southeast-1"
                 assert settings.logging.level == "CRITICAL"
 
-    def test_cli_boolean_arguments(self, clean_environment):
+    def test_cli_boolean_arguments(self, clean_environment, enable_cli):
         """Test that CLI boolean arguments work correctly."""
         cli_args = [
             "test",
@@ -891,10 +899,14 @@ class TestSettingsFromCliArguments:
         ]
         
         with patch("sys.argv", cli_args):
-            settings = Settings()
-            
-            assert settings.database.ssl is True
-            assert settings.http.debug is False
+            # Provide target roles via env var since they're required
+            with patch.dict(os.environ, {
+                "AWSAGENT_AWS__TARGET_ROLES": '[{"role_arn": "arn:aws:iam::123456789012:role/test-role", "region": "us-east-1", "refresh_time": 10}]'
+            }, clear=False):
+                settings = create_settings(enable_cli=True)
+                
+                assert settings.database.ssl is True
+                assert settings.http.debug is False
 
 
 # Priority order tests
@@ -934,7 +946,7 @@ class TestSettingsPriorityOrder:
             finally:
                 os.chdir(original_cwd)
 
-    def test_cli_overrides_all(self, clean_environment):
+    def test_cli_overrides_all(self, clean_environment, enable_cli):
         """Test that CLI arguments override both environment and YAML."""
         yaml_content = {
             "database": {"host": "yaml-host"},
@@ -962,7 +974,7 @@ class TestSettingsPriorityOrder:
                 os.chdir(temp_dir)
                 with patch.dict(os.environ, env_vars, clear=False):
                     with patch("sys.argv", cli_args):
-                        settings = Settings()
+                        settings = create_settings(enable_cli=True)
                         
                         # CLI should override everything
                         assert settings.database.host == "cli-host"
@@ -1080,7 +1092,7 @@ class TestSettingsIntegration:
             finally:
                 os.chdir(original_cwd)
 
-    def test_cli_arguments_integration(self, clean_environment):
+    def test_cli_arguments_integration(self, clean_environment, enable_cli):
         """Integration test that validates CLI argument parsing."""
         cli_args = [
             "test",
@@ -1095,7 +1107,7 @@ class TestSettingsIntegration:
             with patch.dict(os.environ, {
                 "AWSAGENT_AWS__TARGET_ROLES": '[{"role_arn": "arn:aws:iam::123456789012:role/cli-integration-role", "region": "us-west-2", "refresh_time": 35}]'
             }, clear=False):
-                settings = Settings()
+                settings = create_settings(enable_cli=True)
                 
                 assert settings.environment == "production"
                 assert settings.database.host == "prod-host"
@@ -1104,7 +1116,7 @@ class TestSettingsIntegration:
                 assert len(settings.aws.target_roles) == 1
                 assert settings.aws.target_roles[0].region == "us-west-2"
 
-    def test_complete_configuration_integration(self, clean_environment):
+    def test_complete_configuration_integration(self, clean_environment, enable_cli):
         """Integration test with all configuration sources combined."""
         # YAML provides base configuration
         yaml_content = {
@@ -1147,7 +1159,7 @@ class TestSettingsIntegration:
                 os.chdir(temp_dir)
                 with patch.dict(os.environ, env_vars, clear=False):
                     with patch("sys.argv", cli_args):
-                        settings = Settings()
+                        settings = create_settings(enable_cli=True)
                         
                         # CLI takes highest priority
                         assert settings.database.host == "cli-host"
