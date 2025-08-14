@@ -54,6 +54,12 @@ class AWSSettings(BaseModel):
             raise ValueError("At least one target role must be specified")
         return v
 
+class CLISettings(BaseModel):
+    ec2_filter: list[str] = Field(
+        default_factory=list,
+        description="EC2 instance types to filter, e.g., ['t1.*'] for all t1 instances.",
+    )
+
 
 class LoggingSettings(BaseModel):
     level: str = Field(default="INFO", description="Logging level")
@@ -104,6 +110,7 @@ class Settings(BaseSettings):
     http: HttpSettings = Field(default_factory=lambda: HttpSettings())
     aws: AWSSettings = Field(default_factory=lambda: AWSSettings())
     logging: LoggingSettings = Field(default_factory=lambda: LoggingSettings())
+    cli: CLISettings = Field(default_factory=lambda: CLISettings())
 
     @field_validator("environment")
     @classmethod
