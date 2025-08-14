@@ -3,7 +3,7 @@ version: "3"
 tasks:
   test:
     cmds:
-      - uv run python -m pytest tests/
+      - uv run pytest
 
   run-web:
     desc: Runs the web server

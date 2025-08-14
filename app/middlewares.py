@@ -7,7 +7,7 @@ from starlette.responses import JSONResponse
 from starlette.types import ASGIApp, Receive, Scope, Send
 from uvicorn.protocols.utils import get_path_with_query_string
 
-from infrastructure.settings.settings import global_settings
+from infrastructure.settings import global_settings
 
 app_logger = structlog.stdlib.get_logger("awsagent")
 access_logger = structlog.stdlib.get_logger("awsagent.access")

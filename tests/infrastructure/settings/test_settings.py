@@ -13,7 +13,7 @@ from unittest.mock import patch
 import pytest
 from pydantic import ValidationError, SecretStr
 
-from infrastructure.settings.settings import (
+from infrastructure.settings import (
     Settings,
     DatabaseSettings,
     HttpSettings,

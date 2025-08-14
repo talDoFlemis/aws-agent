@@ -12,7 +12,7 @@ from app.database import (
 from app.ec2_manager import IEC2Manager
 from app.middlewares import StructLogMiddleware
 from infrastructure.logging.logging_config import FastAPIStructLogger, configure_logging
-from infrastructure.settings.settings import global_settings
+from infrastructure.settings import global_settings
 from asgi_correlation_id import CorrelationIdMiddleware
 
 log = FastAPIStructLogger()

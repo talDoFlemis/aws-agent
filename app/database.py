@@ -1,4 +1,4 @@
-from infrastructure.settings.settings import DatabaseSettings
+from infrastructure.settings import DatabaseSettings
 from urllib.parse import quote_plus
 
 from sqlalchemy.ext.asyncio import AsyncSession

@@ -4,7 +4,7 @@ from typing import Any
 from unittest.mock import Base
 import structlog
 from structlog.types import EventDict, Processor
-from infrastructure.settings.settings import LoggingSettings
+from infrastructure.settings import LoggingSettings
 
 log = structlog.get_logger()
 
