@@ -40,6 +40,9 @@ class TargetRoleSettings(BaseModel):
     role_arn: str = Field(..., description="AWS role ARN")
     region: str = Field(..., description="AWS region")
     refresh_time: int = Field(default=15, description="Role refresh time in minutes")
+    account_id: str = Field(default="", description="AWS account ID")
+    access_key: SecretStr = Field(default=SecretStr(""), description="AWS access key")
+    secret_key: SecretStr = Field(default=SecretStr(""), description="AWS secret key")
 
 
 class AWSSettings(BaseModel):

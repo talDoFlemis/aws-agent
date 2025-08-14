@@ -144,7 +144,19 @@ class AsyncBoto3EC2Manager(IEC2Manager):
     ) -> CredentialsTypeDef:
         log.info("Assuming role", role=role.role_arn)
 
-        sts_client: STSClient = boto3.client("sts")
+        sts_client: STSClient
+
+        log.info("Checking for access key or use environment credentials")
+        if role.access_key:
+            sts_client = boto3.client(
+                "sts",
+                region_name=role.region,
+                aws_account_id=role.account_id,
+                aws_access_key_id=role.access_key.get_secret_value(),
+                aws_secret_access_key=role.secret_key.get_secret_value(),
+            )
+        else:
+            sts_client = boto3.client("sts", region_name=role.region)
 
         try:
             resp = sts_client.assume_role(

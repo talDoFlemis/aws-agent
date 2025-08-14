@@ -23,6 +23,10 @@ http:
   reload: true
   log_level: warning
 
+clisetings:
+  ec2_filter:
+    - t1.micro
+
 aws:
   session_name: awsagent
   always_refresh_sts: false
