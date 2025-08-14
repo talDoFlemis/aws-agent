@@ -37,13 +37,22 @@ class HttpSettings(BaseModel):
 
 
 class TargetRoleSettings(BaseModel):
-    account_id: str = Field(..., description="AWS account ID")
     role_arn: str = Field(..., description="AWS role ARN")
     region: str = Field(..., description="AWS region")
+    refresh_time: int = Field(default=15, description="Role refresh time in minutes")
 
 class AWSSettings(BaseModel):
     target_roles: List[TargetRoleSettings] = Field(default_factory=list, description="List of target roles")
     session_name: str = Field(default="awsagent", description="AWS session name")
+    expiration_threshold_in_seconds: int = Field(default=10, description="Expiration threshold in seconds for STS assume operations")
+    always_refresh_sts: bool = Field(default=False, description="Always refresh STS credentials")
+
+    @field_validator("target_roles")
+    @classmethod
+    def validate_target_roles(cls, v):
+        if not v or len(v) == 0:
+            raise ValueError("At least one target role must be specified")
+        return v
 
 
 class LoggingSettings(BaseModel):
