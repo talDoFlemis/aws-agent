@@ -4,3 +4,13 @@ tasks:
   test:
     cmds:
       - uv run python -m pytest tests/
+
+  run-web:
+    desc: Runs the web server
+    cmds:
+      - uv run python -m app.main
+
+  db:up:
+    desc: Starts the database
+    cmds:
+      - docker-compose up -d db
