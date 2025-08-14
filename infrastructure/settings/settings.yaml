@@ -3,12 +3,13 @@
 
 database:
   host: localhost
-  port: 5432
-  user: postgres
-  database: ec2_collector
+  port: 3306
+  user: awsagent
+  database: awsagent
   ssl: false
   ssl_verify: false
-  driver: postgresql+psycopg2
+  driver: mysql+aiomysql
+  password: awsagent
 
 http:
   host: "0.0.0.0"

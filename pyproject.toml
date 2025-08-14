@@ -5,6 +5,8 @@ description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
+  "aiomysql>=0.2.0",
+  "asyncio>=4.0.0",
   "boto3>=1.40.8",
   "boto3-stubs[ec2]>=1.40.8",
   "dynaconf>=3.2.11",
@@ -12,10 +14,15 @@ dependencies = [
   "pydantic>=2.11.7",
   "sqlalchemy>=2.0.43",
   "structlog>=25.4.0",
+  "uvicorn>=0.35.0",
 ]
 
 [dependency-groups]
-dev = ["anyio>=4.10.0", "pytest>=8.4.1"]
+dev = [
+  "anyio>=4.10.0",
+ "pytest>=8.4.1",
+ "ruff>=0.12.8",
+]
 
 
 [tool.pytest.ini_options]

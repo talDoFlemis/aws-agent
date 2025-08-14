@@ -59,7 +59,7 @@ class Settings(BaseSettings):
         env_nested_delimiter="__",
         case_sensitive=False,
         extra="ignore",
-        yaml_file=["settings.yaml"],
+        yaml_file=["infrastructure/settings/settings.yaml", "settings.yaml"],
         cli_parse_args=True
     )
 
