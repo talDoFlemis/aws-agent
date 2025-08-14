@@ -9,7 +9,7 @@ database:
   ssl: false
   ssl_verify: false
   driver: mysql+aiomysql
-  password: awsagent
+  password: password
   pool_size: 10
 
 http:

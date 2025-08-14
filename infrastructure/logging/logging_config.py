@@ -62,6 +62,10 @@ def configure_logging(logger_settings: LoggingSettings) -> None:
     handler = logging.StreamHandler()
     handler.setFormatter(formatter)
     root_logger = logging.getLogger()
+    
+    # Clear existing handlers to prevent duplication
+    root_logger.handlers.clear()
+    
     root_logger.addHandler(handler)
     root_logger.setLevel(logging.INFO)
 
