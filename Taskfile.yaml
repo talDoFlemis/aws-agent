@@ -14,3 +14,28 @@ tasks:
     desc: Starts the database
     cmds:
       - docker-compose up -d db
+
+  db:down:
+    desc: Stops the database
+    cmds:
+      - docker-compose down db
+
+  docker:build:
+    desc: Builds the Docker image
+    cmds:
+      - docker compose build
+
+  docker:up:
+    desc: Runs the Docker container
+    cmds:
+      - docker compose up -d
+
+  docker:down:
+    desc: Stops the Docker container
+    cmds:
+      - docker compose down
+
+  docker:cleanup:
+    desc: Cleans up Docker resources
+    cmds:
+      - docker compose down --volumes --remove-orphans
