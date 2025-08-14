@@ -9,6 +9,8 @@ services:
         condition: service_healthy
     ports:
       - "8000:8000"
+    environment:
+      AWSAGENT_DATABASE__HOST: db
 
   db:
     image: mysql:8.0
