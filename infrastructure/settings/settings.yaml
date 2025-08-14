@@ -1,0 +1,29 @@
+# Base configuration file
+# This file contains default settings for all environments
+
+database:
+  host: localhost
+  port: 5432
+  user: postgres
+  database: ec2_collector
+  ssl: false
+  ssl_verify: false
+  driver: postgresql+psycopg2
+
+http:
+  host: "0.0.0.0"
+  port: 8000
+  debug: false
+  prefix: "/"
+  cors_origins:
+    - "http://*"
+    - "https://*"
+  reload: true
+  log_level: warning
+
+aws:
+  region: us-east-1
+
+logging:
+  level: INFO
+  format: json

@@ -1,0 +1,23 @@
+[project]
+name = "aws-agent"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+  "boto3>=1.40.8",
+  "boto3-stubs[ec2]>=1.40.8",
+  "dynaconf>=3.2.11",
+  "fastapi[standard]>=0.116.1",
+  "pydantic>=2.11.7",
+  "sqlalchemy>=2.0.43",
+  "structlog>=25.4.0",
+]
+
+[dependency-groups]
+dev = ["anyio>=4.10.0", "pytest>=8.4.1"]
+
+
+[tool.pytest.ini_options]
+addopts = ["--import-mode=importlib"]
+pythonpath = ["."]

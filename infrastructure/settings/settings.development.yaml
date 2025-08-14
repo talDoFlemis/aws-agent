@@ -1,0 +1,14 @@
+# Development environment specific settings
+# These settings override the base settings.yaml for development
+
+http:
+  debug: true
+  reload: true
+  log_level: debug
+
+logging:
+  level: DEBUG
+  format: text
+
+database:
+  database: ec2_collector_dev
