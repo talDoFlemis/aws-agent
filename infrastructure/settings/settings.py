@@ -19,6 +19,7 @@ class DatabaseSettings(BaseModel):
     ssl: bool = Field(default=False, description="Enable SSL")
     ssl_verify: bool = Field(default=False, description="Verify SSL certificates")
     driver: str = Field(default="postgresql+psycopg2", description="Database driver")
+    pool_size: int = Field(default=10, description="Connection pool size")
 
 
 class HttpSettings(BaseModel):
@@ -51,6 +52,7 @@ class LoggingSettings(BaseModel):
     level: str = Field(default="INFO", description="Logging level")
     format: str = Field(default="json", description="Logging format (json or text)")
     file_path: Optional[str] = Field(default=None, description="Log file path")
+    include_stack_trace: bool = Field(default=False, description="Include stack trace in logs")
 
 
 class Settings(BaseSettings):
@@ -97,3 +99,5 @@ class Settings(BaseSettings):
         # 3. env_settings (environment variables)
         # 4. YamlConfigSettingsSource (YAML files)
         return init_settings, CliSettingsSource(settings_cls, cli_parse_args=True), env_settings, YamlConfigSettingsSource(settings_cls)
+
+global_settings = Settings()

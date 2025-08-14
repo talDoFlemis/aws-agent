@@ -10,6 +10,7 @@ database:
   ssl_verify: false
   driver: mysql+aiomysql
   password: awsagent
+  pool_size: 10
 
 http:
   host: "0.0.0.0"
