@@ -41,11 +41,19 @@ class TargetRoleSettings(BaseModel):
     region: str = Field(..., description="AWS region")
     refresh_time: int = Field(default=15, description="Role refresh time in minutes")
 
+
 class AWSSettings(BaseModel):
-    target_roles: List[TargetRoleSettings] = Field(default_factory=list, description="List of target roles")
+    target_roles: List[TargetRoleSettings] = Field(
+        default_factory=list, description="List of target roles"
+    )
     session_name: str = Field(default="awsagent", description="AWS session name")
-    expiration_threshold_in_seconds: int = Field(default=10, description="Expiration threshold in seconds for STS assume operations")
-    always_refresh_sts: bool = Field(default=False, description="Always refresh STS credentials")
+    expiration_threshold_in_seconds: int = Field(
+        default=10,
+        description="Expiration threshold in seconds for STS assume operations",
+    )
+    always_refresh_sts: bool = Field(
+        default=False, description="Always refresh STS credentials"
+    )
 
     @field_validator("target_roles")
     @classmethod
@@ -53,6 +61,7 @@ class AWSSettings(BaseModel):
         if not v or len(v) == 0:
             raise ValueError("At least one target role must be specified")
         return v
+
 
 class CLISettings(BaseModel):
     ec2_filter: list[str] = Field(
@@ -65,27 +74,29 @@ class LoggingSettings(BaseModel):
     level: str = Field(default="INFO", description="Logging level")
     format: str = Field(default="json", description="Logging format (json or text)")
     file_path: Optional[str] = Field(default=None, description="Log file path")
-    include_stack_trace: bool = Field(default=False, description="Include stack trace in logs")
+    include_stack_trace: bool = Field(
+        default=False, description="Include stack trace in logs"
+    )
 
 
 def create_settings(enable_cli: Optional[bool] = None) -> "Settings":
     """Create a Settings instance with optional CLI argument parsing.
-    
+
     Args:
-        enable_cli: Whether to enable CLI argument parsing. If None, uses 
+        enable_cli: Whether to enable CLI argument parsing. If None, uses
                    AWSAGENT_ENABLE_CLI environment variable (defaults to True).
     """
     if enable_cli is None:
         enable_cli = os.environ.get("AWSAGENT_ENABLE_CLI", "true").lower() == "true"
-    
+
     if enable_cli:
         # Create settings with CLI parsing enabled by dynamically updating the config
         config_dict = Settings.model_config.copy()
         config_dict["cli_parse_args"] = True
-        
+
         class SettingsWithCli(Settings):
             model_config = config_dict
-        
+
         return SettingsWithCli()
     else:
         return Settings()
@@ -134,6 +145,7 @@ class Settings(BaseSettings):
             env_settings,
             YamlConfigSettingsSource(settings_cls),
         )
+
 
 # Create global settings instance with CLI parsing disabled by default in test environments
 # Set AWSAGENT_ENABLE_CLI=true to enable CLI parsing when needed

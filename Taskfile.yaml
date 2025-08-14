@@ -1,6 +1,16 @@
 version: "3"
 
 tasks:
+  format:check:
+    desc: Checks code formatting
+    cmds:
+      - uv run ruff check .
+
+  format:fix:
+    desc: Fixes code formatting
+    cmds:
+      - uv run ruff format .
+
   test:
     cmds:
       - uv run pytest

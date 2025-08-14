@@ -48,6 +48,6 @@ if __name__ == "__main__":
         "Starting application with settings",
         settings=settings.model_dump_json(),
     )
-    
+
     # Run the async main function
     asyncio.run(main())

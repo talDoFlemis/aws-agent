@@ -49,8 +49,10 @@ EC2ManagerDep = Annotated[IEC2Manager, Depends(get_ec2_manager)]
 class HealthCheckResponse(BaseModel):
     healthy: bool
 
+
 class GetEC2InstancesResponse(BaseModel):
     instances: list[InstanceTypeDef]
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -58,7 +60,9 @@ async def lifespan(app: FastAPI):
 
     # Startup
     try:
-        engine, async_session_maker = get_engine_and_session_maker(global_settings.database)
+        engine, async_session_maker = get_engine_and_session_maker(
+            global_settings.database
+        )
         log.info("Database connection initialized successfully")
 
         async_ec2_manager = AsyncBoto3EC2Manager(global_settings.aws)
@@ -67,9 +71,9 @@ async def lifespan(app: FastAPI):
         log.error("Failed to initialize database connection", error=str(e))
         engine = None
         async_session_maker = None
-    
+
     yield
-    
+
     # Shutdown
     if engine:
         log.info("Closing database connection")
@@ -85,14 +89,18 @@ async def health_check(health_repository: HealthRepositoryDep) -> HealthCheckRes
     if not ok:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="Service is not healthy"
+            detail="Service is not healthy",
         )
     return HealthCheckResponse(healthy=ok)
 
+
 @app.get("/v1/ec2", status_code=status.HTTP_200_OK)
-async def get_ec2_instances(ec2_manager: EC2ManagerDep, request_filters: GetEC2InstanceRequest) -> GetEC2InstancesResponse:
+async def get_ec2_instances(
+    ec2_manager: EC2ManagerDep, request_filters: GetEC2InstanceRequest
+) -> GetEC2InstancesResponse:
     instances = await ec2_manager.get_instances(request_filters)
     return GetEC2InstancesResponse(instances=instances)
+
 
 app.add_middleware(StructLogMiddleware)
 app.add_middleware(CorrelationIdMiddleware)

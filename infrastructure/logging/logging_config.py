@@ -8,6 +8,7 @@ from infrastructure.settings import LoggingSettings
 
 log = structlog.get_logger()
 
+
 def drop_color_message_key(_, __, event_dict: EventDict) -> EventDict:
     """
     Uvicorn logs the message a second time in the extra `color_message`, but we don't
@@ -15,6 +16,7 @@ def drop_color_message_key(_, __, event_dict: EventDict) -> EventDict:
     """
     event_dict.pop("color_message", None)
     return event_dict
+
 
 def configure_logging(logger_settings: LoggingSettings) -> None:
     json_logs = logger_settings.format == "json"
@@ -62,10 +64,10 @@ def configure_logging(logger_settings: LoggingSettings) -> None:
     handler = logging.StreamHandler()
     handler.setFormatter(formatter)
     root_logger = logging.getLogger()
-    
+
     # Clear existing handlers to prevent duplication
     root_logger.handlers.clear()
-    
+
     root_logger.addHandler(handler)
     root_logger.setLevel(logging.INFO)
 
@@ -76,9 +78,10 @@ def configure_logging(logger_settings: LoggingSettings) -> None:
     # Uvicorn logs are re-emitted with more context. We effectively silence them here
     logging.getLogger("uvicorn.access").handlers.clear()
     logging.getLogger("uvicorn.access").propagate = False
-    
+
     log.info("Logging configuration completed")
-    
+
+
 class FastAPIStructLogger:
     def __init__(self, log_name="awsagent.access"):
         self.logger = structlog.stdlib.get_logger(log_name)

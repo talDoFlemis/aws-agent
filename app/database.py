@@ -21,7 +21,9 @@ def get_engine_and_session_maker(
         f"{db_settings.host}:{db_settings.port}/{db_settings.database}"
     )
 
-    engine_async: AsyncEngine = create_async_engine(url=db_uri, echo=False, pool_size=db_settings.pool_size)
+    engine_async: AsyncEngine = create_async_engine(
+        url=db_uri, echo=False, pool_size=db_settings.pool_size
+    )
 
     return engine_async, async_sessionmaker(
         bind=engine_async,

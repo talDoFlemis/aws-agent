@@ -81,4 +81,3 @@ class StructLogMiddleware:
                 network={"client": {"ip": client_host, "port": client_port}},
                 duration=process_time,
             )
-
