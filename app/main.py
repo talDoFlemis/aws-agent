@@ -1,7 +1,7 @@
 from typing import Annotated
 from contextlib import asynccontextmanager
 
-from fastapi import Depends, FastAPI, status, HTTPException
+from fastapi import Depends, FastAPI, Query, status, HTTPException
 from pydantic import BaseModel
 
 from app.database import (
@@ -96,7 +96,7 @@ async def health_check(health_repository: HealthRepositoryDep) -> HealthCheckRes
 
 @app.get("/v1/ec2", status_code=status.HTTP_200_OK)
 async def get_ec2_instances(
-    ec2_manager: EC2ManagerDep, request_filters: GetEC2InstanceRequest
+    ec2_manager: EC2ManagerDep, request_filters: Annotated[GetEC2InstanceRequest, Query()]
 ) -> GetEC2InstancesResponse:
     instances = await ec2_manager.get_instances(request_filters)
     return GetEC2InstancesResponse(instances=instances)
